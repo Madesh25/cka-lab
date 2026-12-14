@@ -1,0 +1,12 @@
+---
+# Kubernetes minor version to install. Check the version the CKA exam
+# currently uses and set this to match it.
+k8s_minor: "1.33"
+
+# Pod network. Calico is used because it enforces NetworkPolicy (Flannel does not).
+pod_cidr: "192.168.0.0/16"
+calico_version: "v3.30.0"
+calico_manifest_url: "https://raw.githubusercontent.com/projectcalico/calico/{{ calico_version }}/manifests/calico.yaml"
+
+kube_apt_key_url: "https://pkgs.k8s.io/core:/stable:/v{{ k8s_minor }}/deb/Release.key"
+kube_apt_repo: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.asc] https://pkgs.k8s.io/core:/stable:/v{{ k8s_minor }}/deb/ /"
