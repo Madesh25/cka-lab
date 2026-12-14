@@ -1,0 +1,17 @@
+---
+# Wipes kubeadm state so you can rerun site.yml. Lab VMs only.
+- name: Reset all nodes
+  hosts: all
+  become: true
+  tasks:
+    - name: Run kubeadm reset
+      ansible.builtin.command: kubeadm reset -f
+      changed_when: true
+
+    - name: Remove CNI config and kubeconfig leftovers
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/cni/net.d
+        - "/home/{{ ansible_user }}/.kube"

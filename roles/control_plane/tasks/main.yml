@@ -1,0 +1,41 @@
+---
+- name: Run kubeadm init
+  ansible.builtin.command: >
+    kubeadm init
+    --apiserver-advertise-address={{ ansible_host }}
+    --pod-network-cidr={{ pod_cidr }}
+  args:
+    creates: /etc/kubernetes/admin.conf
+
+- name: Create the kubeconfig directory for the SSH user
+  ansible.builtin.file:
+    path: "/home/{{ ansible_user }}/.kube"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0755"
+
+- name: Copy admin.conf for the SSH user
+  ansible.builtin.copy:
+    src: /etc/kubernetes/admin.conf
+    dest: "/home/{{ ansible_user }}/.kube/config"
+    remote_src: true
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: "0600"
+
+- name: Install the Calico CNI
+  ansible.builtin.command: "kubectl apply -f {{ calico_manifest_url }}"
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: control_plane_calico_apply
+  changed_when: "'created' in control_plane_calico_apply.stdout or 'configured' in control_plane_calico_apply.stdout"
+
+- name: Create a worker join command
+  ansible.builtin.command: kubeadm token create --print-join-command
+  register: control_plane_join_cmd
+  changed_when: false
+
+- name: Keep the join command for the workers
+  ansible.builtin.set_fact:
+    control_plane_join_command: "{{ control_plane_join_cmd.stdout }}"
