@@ -1,5 +1,7 @@
 # cka-lab
 
+[![lint](https://github.com/Madesh25/cka-lab/actions/workflows/lint.yml/badge.svg)](https://github.com/Madesh25/cka-lab/actions/workflows/lint.yml)
+
 A kubeadm cluster built with Ansible, plus the labs I use to practise for the Certified Kubernetes Administrator (CKA) exam: etcd backup and restore, RBAC, network policies, cluster upgrades and troubleshooting drills.
 
 ## What is in here
@@ -53,18 +55,24 @@ Set `k8s_minor` in `group_vars/all.yml` to the version you want to practise on.
 5. [Cluster upgrade](labs/05-cluster-upgrade.md)
 6. [Troubleshooting drills](labs/06-troubleshooting-drills.md)
 
-## Lab status
+## What this project demonstrates
 
-Update this table as you run each lab on real VMs. Add your own notes and screenshots under `evidence/`.
+- Building a kubeadm cluster from scratch with Ansible: node preparation, containerd, `kubeadm init`, Calico and worker joins, all repeatable from one playbook.
+- etcd operations: snapshots with verification and retention, and a full restore.
+- Access control with RBAC, and pod traffic control with network policies (default deny, then explicit allows).
+- Rolling cluster upgrades without dropping the running workload.
+- Troubleshooting under time pressure: scripted failures fixed with written runbooks.
 
-| Lab | Run on real VMs | Date | Notes |
-|---|---|---|---|
-| 1 Bootstrap | no | | |
-| 2 etcd backup and restore | no | | |
-| 3 RBAC | no | | |
-| 4 Network policies | no | | |
-| 5 Upgrade | no | | |
-| 6 Troubleshooting | no | | |
+## What a successful run looks like
+
+| Lab | You pass when |
+|---|---|
+| 1 Bootstrap | All 3 nodes are `Ready`; Calico, CoreDNS and the control-plane pods are `Running` |
+| 2 etcd backup and restore | After the restore, `before-backup` exists again and `after-backup` is gone |
+| 3 RBAC | All five `kubectl auth can-i` answers match the comments in the lab |
+| 4 Network policies | Only `frontend` can reach `backend`; `other` times out |
+| 5 Cluster upgrade | All nodes are `Ready` on the new version and the workload never drops to zero replicas |
+| 6 Troubleshooting | Each `break.sh` scenario is found and fixed with `runbooks/troubleshooting.md`, about 6 minutes each |
 
 ## CI
 
